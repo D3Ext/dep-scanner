@@ -104,4 +104,3 @@ func pypiParseFile(content []byte) []string {
 	}
 	return dependencies
 }
-

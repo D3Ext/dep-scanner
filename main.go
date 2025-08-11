@@ -1,23 +1,21 @@
 package main
 
 import (
-	"encoding/json"
+	"crypto/tls"
 	"encoding/base64"
-	"time"
+	"encoding/json"
 	"flag"
 	"fmt"
-	"path/filepath"
 	"io"
+	"net"
 	"net/http"
 	"os"
-	"crypto/tls"
-	"net"
+	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/D3Ext/dep-scanner/package_managers"
 )
-
-const version string = "v1.0"
 
 var verbose bool
 var timeout int
@@ -34,7 +32,6 @@ func banner() string {
 
 	return banner
 }
-
 
 func helpPanel() {
 	fmt.Println(`
@@ -139,7 +136,7 @@ func (o *OrganizationScanner) scanAllRepos() error {
 
 func (o *OrganizationScanner) scanRepo(repoName string) error {
 	fmt.Printf("Scanning repository %s\n", repoName)
-	var results int = 0
+	var results = 0
 
 	for manifestFile, scanner := range manifestFiles {
 
@@ -267,170 +264,170 @@ func (o *OrganizationScanner) getFilePaths(repoName string, filePattern string) 
 }
 
 func (o *OrganizationScanner) getRepositoryFileTree(repoName string) error {
-    branch, err := o.getDefaultRepoBranch(repoName)
-    if err != nil {
-        return err
-    }
+	branch, err := o.getDefaultRepoBranch(repoName)
+	if err != nil {
+		return err
+	}
 
-    url := fmt.Sprintf("https://api.github.com/repos/%s/git/trees/%s?recursive=1", repoName, branch)
+	url := fmt.Sprintf("https://api.github.com/repos/%s/git/trees/%s?recursive=1", repoName, branch)
 
-		req, err := http.NewRequest("GET", url, nil)
-		if err != nil {
-			return err
-    }
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return err
+	}
 
-    for k, v := range o.headers {
-        req.Header.Set(k, v)
-    }
+	for k, v := range o.headers {
+		req.Header.Set(k, v)
+	}
 
-		client := CreateHttpClient(timeout)
+	client := CreateHttpClient(timeout)
 
-    resp, err := client.Do(req)
-    if err != nil {
-				return err
-    }
-    defer resp.Body.Close()
-    
-		if resp.StatusCode != 200 {
-        return fmt.Errorf("failed to get repo tree: %s", resp.Status)
-    }
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
 
-    body, err := io.ReadAll(resp.Body)
-    if err != nil {
-        return err
-    }
+	if resp.StatusCode != 200 {
+		return fmt.Errorf("failed to get repo tree: %s", resp.Status)
+	}
 
-    var treeResponse struct {
-        Tree []fileTreeEntry `json:"tree"`
-    }
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return err
+	}
 
-    if err := json.Unmarshal(body, &treeResponse); err != nil {
-        return err
-    }
+	var treeResponse struct {
+		Tree []fileTreeEntry `json:"tree"`
+	}
 
-    o.fileTrees[repoName] = treeResponse.Tree
+	if err := json.Unmarshal(body, &treeResponse); err != nil {
+		return err
+	}
 
-    return nil
+	o.fileTrees[repoName] = treeResponse.Tree
+
+	return nil
 }
 
 func (o *OrganizationScanner) getDefaultRepoBranch(repoName string) (string, error) {
-    url := fmt.Sprintf("https://api.github.com/repos/%s", repoName)
+	url := fmt.Sprintf("https://api.github.com/repos/%s", repoName)
 
-    req, err := http.NewRequest("GET", url, nil)
-    if err != nil {
-        return "", err
-    }
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return "", err
+	}
 
-    for k, v := range o.headers {
-        req.Header.Set(k, v)
-    }
+	for k, v := range o.headers {
+		req.Header.Set(k, v)
+	}
 
-		client := CreateHttpClient(timeout)
+	client := CreateHttpClient(timeout)
 
-    resp, err := client.Do(req)
-    if err != nil {
-        return "", err
-    }
-    defer resp.Body.Close()
-    
-		if resp.StatusCode != 200 {
-        return "", fmt.Errorf("failed to get repo details: %s", resp.Status)
-    }
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
 
-    body, err := io.ReadAll(resp.Body)
-    if err != nil {
-        return "", err
-    }
+	if resp.StatusCode != 200 {
+		return "", fmt.Errorf("failed to get repo details: %s", resp.Status)
+	}
 
-    var repoInfo struct {
-        DefaultBranch string `json:"default_branch"`
-    }
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
 
-    if err := json.Unmarshal(body, &repoInfo); err != nil {
-        return "", err
-    }
+	var repoInfo struct {
+		DefaultBranch string `json:"default_branch"`
+	}
 
-    return repoInfo.DefaultBranch, nil
+	if err := json.Unmarshal(body, &repoInfo); err != nil {
+		return "", err
+	}
+
+	return repoInfo.DefaultBranch, nil
 }
 
 func (o *OrganizationScanner) getFileContent(repoName string, filePath string) ([]byte, error) {
-    url := fmt.Sprintf("https://api.github.com/repos/%s/contents/%s", repoName, filePath)
-    
-		req, err := http.NewRequest("GET", url, nil)
-    if err != nil {
-        return nil, err
-    }
+	url := fmt.Sprintf("https://api.github.com/repos/%s/contents/%s", repoName, filePath)
 
-    for k, v := range o.headers {
-        req.Header.Set(k, v)
-    }
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range o.headers {
+		req.Header.Set(k, v)
+	}
+
+	client := CreateHttpClient(timeout)
+
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != 200 {
+		return nil, fmt.Errorf("failed to get file content: %s", resp.Status)
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var contentResponse struct {
+		Content     string `json:"content"`
+		Encoding    string `json:"encoding"`
+		DownloadURL string `json:"download_url"`
+	}
+
+	if err := json.Unmarshal(body, &contentResponse); err != nil {
+		return nil, err
+	}
+
+	if contentResponse.Content != "" && contentResponse.Encoding == "base64" {
+		decodedContent, err := base64.StdEncoding.DecodeString(contentResponse.Content)
+		if err != nil {
+			return nil, err
+		}
+		return decodedContent, nil
+	}
+
+	if contentResponse.DownloadURL != "" {
+		req2, err := http.NewRequest("GET", contentResponse.DownloadURL, nil)
+		if err != nil {
+			return nil, err
+		}
+
+		for k, v := range o.headers {
+			req.Header.Set(k, v)
+		}
 
 		client := CreateHttpClient(timeout)
 
-    resp, err := client.Do(req)
-    if err != nil {
-        return nil, err
-    }
-    defer resp.Body.Close()
+		resp2, err := client.Do(req2)
+		if err != nil {
+			return nil, err
+		}
+		defer resp2.Body.Close()
 
-    if resp.StatusCode != 200 {
-        return nil, fmt.Errorf("failed to get file content: %s", resp.Status)
-    }
+		if resp2.StatusCode != 200 {
+			return nil, fmt.Errorf("failed to download file content from download_url: %s", resp2.Status)
+		}
 
-    body, err := io.ReadAll(resp.Body)
-    if err != nil {
-        return nil, err
-    }
+		fileContent, err := io.ReadAll(resp2.Body)
+		if err != nil {
+			return nil, err
+		}
 
-    var contentResponse struct {
-        Content     string `json:"content"`
-        Encoding    string `json:"encoding"`
-        DownloadURL string `json:"download_url"`
-    }
+		return fileContent, nil
+	}
 
-    if err := json.Unmarshal(body, &contentResponse); err != nil {
-        return nil, err
-    }
-
-    if contentResponse.Content != "" && contentResponse.Encoding == "base64" {
-        decodedContent, err := base64.StdEncoding.DecodeString(contentResponse.Content)
-        if err != nil {
-            return nil, err
-        }
-        return decodedContent, nil
-    }
-
-    if contentResponse.DownloadURL != "" {
-				req2, err := http.NewRequest("GET", contentResponse.DownloadURL, nil)
-				if err != nil {
-						return nil, err
-				}
-
-				for k, v := range o.headers {
-						req.Header.Set(k, v)
-				}
-
-				client := CreateHttpClient(timeout)
-
-				resp2, err := client.Do(req2)
-				if err != nil {
-						return nil, err
-				}
-				defer resp2.Body.Close()
-
-        if resp2.StatusCode != 200 {
-            return nil, fmt.Errorf("failed to download file content from download_url: %s", resp2.Status)
-        }
-
-        fileContent, err := io.ReadAll(resp2.Body)
-        if err != nil {
-            return nil, err
-        }
-
-        return fileContent, nil
-    }
-
-    return nil, fmt.Errorf("no content found and no download_url available")
+	return nil, fmt.Errorf("no content found and no download_url available")
 }
 
 func contains(slice []string, item string) bool {
@@ -587,5 +584,3 @@ func main() {
 
 	fmt.Println("\n[+] Elapsed time:", TimerDiff(t1))
 }
-
-

@@ -19,16 +19,16 @@ func (m MavenScanner) Name() string {
 }
 
 func (m MavenScanner) ScanForConfusion(fileName string, content []byte) map[string]string {
-    rawResults := m.ScanForConfusionInternal(fileName, content) // llamamos a la función que devuelve map[string]*string
-    results := make(map[string]string)
-    for k, v := range rawResults {
-        if v != nil {
-            results[k] = *v
-        } else {
-            results[k] = ""
-        }
-    }
-    return results
+	rawResults := m.ScanForConfusionInternal(fileName, content) // llamamos a la función que devuelve map[string]*string
+	results := make(map[string]string)
+	for k, v := range rawResults {
+		if v != nil {
+			results[k] = *v
+		} else {
+			results[k] = ""
+		}
+	}
+	return results
 }
 
 func (m MavenScanner) ScanForConfusionInternal(fileName string, content []byte) map[string]*string {
@@ -205,4 +205,3 @@ func resolveProperty(val string, props map[string]string) string {
 	}
 	return val
 }
-

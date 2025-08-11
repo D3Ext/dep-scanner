@@ -46,7 +46,8 @@ func npmPackageExists(packageName string) bool {
 
 	body, _ := io.ReadAll(resp.Body)
 
-	if resp.StatusCode == 404 {
+	switch resp.StatusCode {
+	case 404:
 		if strings.Contains(string(body), "version not found") {
 			// ignoramos (como en Python)
 		} else if strings.Contains(string(body), "Not Found") {
@@ -54,7 +55,7 @@ func npmPackageExists(packageName string) bool {
 		} else {
 			fmt.Println(string(body), " for ", url)
 		}
-	} else if resp.StatusCode == 200 {
+	case 200:
 		var respJSON map[string]interface{}
 		if err := json.Unmarshal(body, &respJSON); err == nil {
 			if version, ok := respJSON["version"].(string); ok {
@@ -119,4 +120,3 @@ func convertStringMap(input map[string]interface{}) map[string]string {
 	}
 	return output
 }
-

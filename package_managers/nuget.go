@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -193,4 +193,3 @@ func parseNugetFile(fileName string, content []byte) map[string]string {
 	}
 	return result
 }
-

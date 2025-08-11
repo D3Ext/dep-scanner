@@ -5,4 +5,3 @@ type Scanner interface {
 	ScanForConfusion(fileName string, content []byte) map[string]string
 	Name() string
 }
-
