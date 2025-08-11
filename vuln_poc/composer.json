@@ -1,0 +1,12 @@
+{
+  "name": "my-project/fake",
+  "description": "Test Project for Packagist",
+  "require": {
+    "monolog/monolog": "^2.3",
+    "fake-vendor/fake-lib": "1.0.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.5"
+  }
+}
+
